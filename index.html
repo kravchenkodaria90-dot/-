@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      name="description"
+      content="Локальный калькулятор личного бюджета: операции, цели, лимиты, аналитика и экспорт без серверов."
+    />
+    <title>Калькулятор личного бюджета</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Навигация">
+        <a class="brand" href="#overview" aria-label="Калькулятор личного бюджета">
+          <span class="brand-mark">₸</span>
+          <span>
+            <strong>Budget</strong>
+            <small>локальный учет</small>
+          </span>
+        </a>
+
+        <nav class="nav">
+          <a href="#overview" class="nav-link active">Обзор</a>
+          <a href="#operations" class="nav-link">Операции</a>
+          <a href="#analytics" class="nav-link">Аналитика</a>
+          <a href="#goals" class="nav-link">Цели</a>
+          <a href="#settings" class="nav-link">Настройки</a>
+        </nav>
+
+        <div class="privacy-note">
+          <strong>100% локально</strong>
+          <span>Данные хранятся в браузере и не отправляются в сеть.</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Личный финансовый центр</p>
+            <h1>Калькулятор личного бюджета</h1>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-button" id="themeToggle" type="button" aria-label="Переключить тему">◐</button>
+            <button class="primary-button" id="quickAddButton" type="button">+ Операция</button>
+          </div>
+        </header>
+
+        <section class="hero-panel" id="overview">
+          <div class="balance-block">
+            <span>Общий баланс</span>
+            <strong id="totalBalance">0 ₸</strong>
+            <small id="savingPercent">Накопления: 0%</small>
+          </div>
+          <div class="metric-grid">
+            <article class="metric-card income">
+              <span>Доходы</span>
+              <strong id="incomeTotal">0 ₸</strong>
+            </article>
+            <article class="metric-card expense">
+              <span>Расходы</span>
+              <strong id="expenseTotal">0 ₸</strong>
+            </article>
+            <article class="metric-card">
+              <span>Экономия</span>
+              <strong id="savingTotal">0 ₸</strong>
+            </article>
+            <article class="metric-card">
+              <span>Остаток</span>
+              <strong id="remainingTotal">0 ₸</strong>
+            </article>
+          </div>
+        </section>
+
+        <section class="card-row" aria-label="Финансовые карточки">
+          <article class="feature-card">
+            <span>Доходы</span>
+            <strong id="cardIncome">0 ₸</strong>
+            <small>зарплата, фриланс, подарки</small>
+          </article>
+          <article class="feature-card">
+            <span>Расходы</span>
+            <strong id="cardExpense">0 ₸</strong>
+            <small>категории, лимиты, история</small>
+          </article>
+          <article class="feature-card">
+            <span>Накопления</span>
+            <strong id="cardSavings">0 ₸</strong>
+            <small>цели и прогресс</small>
+          </article>
+          <article class="feature-card">
+            <span>Инвестиции</span>
+            <strong>0 ₸</strong>
+            <small>ручной учет активов</small>
+          </article>
+          <article class="feature-card">
+            <span>Долги</span>
+            <strong>0 ₸</strong>
+            <small>контроль обязательств</small>
+          </article>
+          <article class="feature-card">
+            <span>Кредиты</span>
+            <strong>0 ₸</strong>
+            <small>плановые платежи</small>
+          </article>
+        </section>
+
+        <section class="workspace">
+          <div class="panel" id="operations">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Учет операций</p>
+                <h2>Добавить операцию</h2>
+              </div>
+            </div>
+
+            <form class="transaction-form" id="transactionForm">
+              <input type="hidden" id="transactionId" />
+              <label>
+                Дата
+                <input id="dateInput" type="date" required />
+              </label>
+              <label>
+                Тип
+                <select id="typeInput">
+                  <option value="income">Доход</option>
+                  <option value="expense">Расход</option>
+                  <option value="transfer">Перевод</option>
+                  <option value="saving">Накопление</option>
+                </select>
+              </label>
+              <label>
+                Сумма
+                <input id="amountInput" type="number" min="1" step="1" placeholder="15000" required />
+              </label>
+              <label>
+                Категория
+                <select id="categoryInput"></select>
+              </label>
+              <label class="wide">
+                Комментарий
+                <input id="commentInput" type="text" placeholder="Например: продукты на неделю" />
+              </label>
+              <button class="primary-button wide" type="submit">Сохранить</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Бюджетирование</p>
+                <h2>Лимиты месяца</h2>
+              </div>
+              <button class="ghost-button" id="seedButton" type="button">Тестовые данные</button>
+            </div>
+            <div class="limits" id="limitsList"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Поиск и история</p>
+              <h2>Последние операции</h2>
+            </div>
+            <div class="filters">
+              <input id="searchInput" type="search" placeholder="Поиск по категории, сумме, комментарию" />
+              <select id="filterType">
+                <option value="all">Все типы</option>
+                <option value="income">Доход</option>
+                <option value="expense">Расход</option>
+                <option value="transfer">Перевод</option>
+                <option value="saving">Накопление</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Дата</th>
+                  <th>Тип</th>
+                  <th>Категория</th>
+                  <th>Комментарий</th>
+                  <th>Сумма</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="transactionsTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="analytics-grid" id="analytics">
+          <article class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Аналитика</p>
+                <h2>Расходы по категориям</h2>
+              </div>
+            </div>
+            <canvas id="categoryChart" width="680" height="320" aria-label="Расходы по категориям"></canvas>
+          </article>
+          <article class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Динамика</p>
+                <h2>Доходы и расходы</h2>
+              </div>
+            </div>
+            <canvas id="monthChart" width="680" height="320" aria-label="Доходы и расходы по месяцам"></canvas>
+          </article>
+        </section>
+
+        <section class="workspace" id="goals">
+          <article class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Финансовые цели</p>
+                <h2>Купить автомобиль</h2>
+              </div>
+              <strong>8 000 000 ₸</strong>
+            </div>
+            <div class="goal-progress">
+              <span style="width: 29%"></span>
+            </div>
+            <div class="goal-stats">
+              <span>Накоплено: 2 300 000 ₸</span>
+              <span>Осталось: 5 700 000 ₸</span>
+              <span>Прогресс: 29%</span>
+            </div>
+          </article>
+
+          <article class="panel" id="settings">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Настройки</p>
+                <h2>Локальные параметры</h2>
+              </div>
+            </div>
+            <div class="settings-grid">
+              <label>
+                Валюта
+                <select id="currencyInput">
+                  <option value="₸">₸</option>
+                  <option value="₽">₽</option>
+                  <option value="$">$</option>
+                  <option value="€">€</option>
+                  <option value="£">£</option>
+                </select>
+              </label>
+              <label>
+                Формат даты
+                <select>
+                  <option>DD.MM.YYYY</option>
+                  <option>YYYY-MM-DD</option>
+                  <option>MM/DD/YYYY</option>
+                </select>
+              </label>
+              <button class="ghost-button" id="exportButton" type="button">Экспорт JSON</button>
+              <label class="import-control">
+                Импорт JSON
+                <input id="importInput" type="file" accept="application/json" />
+              </label>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
